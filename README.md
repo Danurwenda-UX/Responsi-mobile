@@ -116,12 +116,3 @@ Jalankan dengan:
 ```bash
 php test.php
 ```
-
-## Catatan perilaku penting
-
-- **Tidak ada ambang skor minimum.** Input apa pun tetap dijawab dengan entri paling mirip. Karena pencocokan berbasis karakter (`similar_text`), input acak tetap dapat jawaban dari entri pertama jika semua skor 0.
-- **Skor dihitung per karakter, bukan per kata**, dan peka urutan. `"kabar halo"` bisa kalah mirip dibanding `"halo"`.
-- **Huruf besar/kecil, spasi, dan tanda baca diabaikan** oleh `normalize`, tetapi huruf beraksen/simbol lain tidak dinormalisasi.
-- **Kasus tepi yang belum dijaga**: jika `data.json` berisi array kosong atau `response` kosong, `get_response()` bisa memunculkan warning/error PHP (akses `$qna[0]` dan `random_int(0, -1)`).
-- **API key dikirim via URL GET**, jadi mudah terlihat di log/history — wajar untuk pembelajaran, tapi tidak disarankan untuk produksi.
-- `timestamp` memakai zona waktu default PHP server.
