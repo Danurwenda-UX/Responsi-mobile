@@ -107,7 +107,9 @@ Satu pertanyaan pola punya beberapa variasi jawaban agar bot tidak monoton.
 
 ## `test.php`
 
-- Mengambil `data.json` dari URL remote (`https://svc.yipsip.my.id/abot/data.json`).
+`test.php` adalah klien uji berbasis CLI (`abot-client`) untuk memastikan daftar pertanyaan-jawaban di `data.json` berjalan dengan baik.
+
+- Membaca `data.json` **lokal** dari folder yang sama (bukan URL remote).
 - Loop `readline("Me: ")`; input kosong dilewati; `/exit` keluar.
 - Mencetak hasil `get_response()` — jadi ini hanya untuk mencoba logika tanpa lewat HTTP.
 
