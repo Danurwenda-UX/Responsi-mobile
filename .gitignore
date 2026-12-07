@@ -4,5 +4,7 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Logs
+# Logs & data runtime
 *.log
+logs/
+*.tmp.*

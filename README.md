@@ -1,120 +1,336 @@
 # abot
 
-Server chatbot sederhana untuk pembelajaran. Client mengirim pertanyaan lewat parameter GET `input` beserta API key pada parameter `key`, lalu server membalas dengan JSON berisi jawaban yang paling mirip dari basis pengetahuan `data.json`.
+Server chatbot sederhana untuk pembelajaran (PHP). Client mengirim pertanyaan lewat
+parameter `input` beserta API key, lalu server membalas JSON berisi jawaban yang
+paling mirip dari basis pengetahuan `data.json`.
+
+Versi ini adalah pengembangan dari versi awal: tetap kompatibel dengan pemanggilan
+lama (`GET index.php?key=...&input=...`), tetapi sekarang punya pencocokan yang lebih
+baik, endpoint tambahan, keamanan dasar, dan UI chat.
+
+## Fitur
+
+| Fitur | Keterangan |
+| --- | --- |
+| Chat GET / POST | Bisa lewat query string atau body JSON |
+| Pencocokan lebih pintar | Gabungan `similar_text`, kemiripan token (Jaccard), dan alias `keywords` |
+| Fallback | Kalau tidak ada pola yang cukup mirip, bot menjawab dengan kalimat cadangan |
+| Skor kemiripan | Respons menyertakan `score`, `matched`, dan `fallback` |
+| Placeholder dinamis | Jawaban bisa memakai `{time}`, `{date}`, `{day}`, `{greeting}`, dll. |
+| Multi API key | Key lewat `?key=`, header `X-API-Key`, atau `Authorization: Bearer` |
+| `action=health` | Cek status server dan validitas basis pengetahuan |
+| `action=stats` | Statistik pemakaian dan jumlah entri |
+| `action=teach` | Tambah/ubah jawaban lewat API (butuh admin key) |
+| Rate limit | Pembatas request per key + IP berbasis file |
+| Logging | Semua request dicatat ke `logs/requests.log` |
+| UI chat | Halaman `ui.html` siap pakai tanpa build tool |
+| CLI client | `test.php` dengan mode interaktif, one-shot, dan JSON |
 
 ## Struktur file
 
 | File | Peran |
-|---|---|
-| `index.php` | Endpoint HTTP (API server). Validasi method, parameter, API key, lalu kirim jawaban JSON |
-| `funcs.php` | Logika inti: baca data, normalisasi teks, cari jawaban terdekat |
-| `data.json` | Basis pengetahuan berupa daftar `input` → beberapa `response` |
-| `test.php` | Klien uji berbasis terminal (CLI), bukan bagian dari server |
+| --- | --- |
+| `index.php` | Endpoint HTTP (API server): routing action, validasi, auth, rate limit, log |
+| `funcs.php` | Logika inti: baca data, normalisasi, pencocokan, statistik, rate limit, teach |
+| `config.php` | Konfigurasi terpusat (API key, path file, rate limit, CORS) |
+| `data.json` | Basis pengetahuan: daftar `input` → beberapa `response` (+ `keywords` opsional) |
+| `test.php` | Klien uji CLI, bukan bagian dari server |
+| `ui.html` | UI chat sederhana yang memanggil `index.php` |
+| `tests/smoke.php` | Uji logika inti tanpa HTTP |
+| `tests/http.sh` | Uji endpoint HTTP dengan `curl` + `jq` |
 
-## Cara pakai
+## Kebutuhan
 
-Endpoint: `GET index.php`
+- PHP 7.4 atau lebih baru (diuji di PHP 8.3)
+- Ekstensi bawaan: `json`, `pcre`, `hash` (umumnya sudah aktif)
+- Untuk `tests/http.sh`: `curl` dan `jq`
+
+## Cara menjalankan
+
+Dari folder proyek:
+
+```bash
+php -S localhost:8080
+```
+
+Buka:
+
+- API: <http://localhost:8080/index.php?key=qna-st407&input=halo>
+- UI chat: <http://localhost:8080/ui.html>
+
+Atau taruh folder ini di document root Apache/Nginx dan akses `index.php` seperti biasa.
+
+### Mengganti API key
+
+Jangan pakai key default di produksi. Set environment variable sebelum server jalan:
+
+```bash
+ABOT_API_KEY=key-rahasia \
+ABOT_ADMIN_KEY=admin-rahasia \
+php -S localhost:8080
+```
+
+Kalau memakai Apache, set lewat `SetEnv`, atau ubah nilai default di `config.php`.
+
+## Endpoint
+
+### 1. Chat (default)
+
+`GET` atau `POST` ke `index.php`, dengan `action` kosong atau `action=chat`.
+
+Parameter:
 
 | Parameter | Wajib | Keterangan |
-|---|---|---|
-| `key` | Ya | API key. Saat ini: `qna-st407` |
-| `input` | Ya | Pertanyaan dari user |
+| --- | --- | --- |
+| `key` | Ya* | API key. Bisa juga lewat header `X-API-Key` atau Bearer token |
+| `input` | Ya | Pertanyaan dari user (alias: `q`) |
+| `session_id` | Tidak | Akan dikembalikan apa adanya di respons |
 
-Contoh:
+\* Tidak wajib kalau key dikirim lewat header.
 
+Contoh GET:
+
+```bash
+curl "http://localhost:8080/index.php?key=qna-st407&input=halo"
 ```
-GET /index.php?key=qna-st407&input=halo
+
+Contoh POST JSON:
+
+```bash
+curl -X POST "http://localhost:8080/index.php" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: qna-st407" \
+  -d '{"input":"jam berapa sekarang"}'
 ```
+
+Contoh respons sukses:
 
 ```json
 {
-  "timestamp": "2026-12-02 10:00:00",
+  "timestamp": "2026-12-07 10:00:00",
+  "status": "OK",
   "message": "OK",
-  "input": "halo",
-  "response": "Hai!"
+  "input": "jam berapa sekarang",
+  "response": "Sekarang jam 10:00.",
+  "matched": "jam berapa sekarang",
+  "score": 100,
+  "fallback": false,
+  "request_id": "04b0a74889fc9d40",
+  "action": "chat",
+  "latency_ms": 1.77
 }
 ```
 
-Dengan `curl`:
+Kalau tidak ada pola yang cocok:
 
-```bash
-curl "http://localhost/abot/index.php?key=qna-st407&input=halo"
+```json
+{
+  "status": "OK",
+  "response": "Hmm, aku belum punya jawaban untuk itu...",
+  "matched": null,
+  "score": 13.75,
+  "fallback": true
+}
 ```
 
-### Respons error
+### 2. Health (publik)
+
+```bash
+curl "http://localhost:8080/index.php?action=health"
+```
+
+Mengembalikan versi PHP, status `data.json` (ada/tidak, valid/tidak, bisa ditulis/tidak),
+jumlah entri, dan konfigurasi rate limit. Tidak butuh API key.
+
+### 3. Stats
+
+```bash
+curl "http://localhost:8080/index.php?action=stats&key=qna-st407"
+```
+
+Berisi total request, jumlah per action, jumlah fallback, jumlah teach, dan waktu request
+terakhir.
+
+### 4. Teach (tambah/ubah pengetahuan)
+
+`POST` + admin key. Key admin bisa lewat `admin_key`, header `X-Admin-Key`, atau body JSON.
+
+```bash
+curl -X POST "http://localhost:8080/index.php?action=teach" \
+  -H "Content-Type: application/json" \
+  -H "X-Admin-Key: qna-st407-admin" \
+  -d '{
+    "input": "apa itu Docker",
+    "response": [
+      "Docker adalah platform untuk menjalankan aplikasi dalam container.",
+      "Container membungkus aplikasi beserta dependensinya."
+    ],
+    "keywords": ["docker", "container"]
+  }'
+```
+
+Field:
+
+| Field | Wajib | Keterangan |
+| --- | --- | --- |
+| `input` | Ya | Pola pertanyaan |
+| `response` | Ya | String atau array string jawaban |
+| `keywords` | Tidak | Array alias, atau string dipisah koma |
+| `merge` | Tidak | `true` untuk menambah variasi jawaban pada entri yang sudah ada |
+
+Kalau `input` sudah ada (setelah normalisasi), entri akan diperbarui. Secara default
+daftar `response` diganti; pakai `"merge": true` kalau ingin menambahkan variasi.
+
+### Ringkasan error
 
 | Kondisi | HTTP | `message` |
-|---|---|---|
-| Method bukan GET | 405 | `Method not allowed. Use GET.` |
-| `key` atau `input` tidak dikirim | 400 | `Missing required parameters: 'key' and 'input'.` |
-| `key` salah | 401 | `API Key is not valid.` |
+| --- | --- | --- |
+| Method bukan GET/POST | 405 | `Method not allowed. Use GET or POST.` |
+| `key`/`input` tidak dikirim | 400 | `Missing required parameters: 'key' and 'input'.` |
+| Body JSON rusak | 400 | `Invalid JSON body.` |
+| `input` kosong | 400 | `Parameter 'input' must not be empty.` |
+| API key salah | 401 | `API Key is not valid.` |
+| Admin key salah / teach tanpa admin key | 401 | `Admin Key is not valid.` |
+| Action tidak dikenal | 404 | `Unknown action: ...` |
+| Input terlalu panjang | 422 | `Input is too long.` |
+| Payload teach tidak valid | 422 | `Invalid payload...` |
+| Rate limit terlampaui | 429 | `Too many requests. Please slow down.` |
 | `data.json` gagal dimuat | 500 | `Failed to load knowledge base.` |
 
-## Alur request di `index.php`
+## Konfigurasi
 
-1. **Header CORS** (`index.php:3-5`)
-   Mengizinkan semua origin, method `GET`/`OPTIONS`, dan header `Content-Type`. Ini supaya bisa dipanggil dari app/browser lain.
+Semua ada di `config.php` dan bisa dioverride lewat environment variable:
 
-2. **Preflight OPTIONS** (`index.php:7-10`)
-   Kalau method `OPTIONS`, langsung balas `204` dan berhenti.
+| Env | Default | Keterangan |
+| --- | --- | --- |
+| `ABOT_API_KEY` | `qna-st407` | Key client |
+| `ABOT_ADMIN_KEY` | `qna-st407-admin` | Key untuk `action=teach` |
+| `ABOT_DATA_FILE` | `./data.json` | Path basis pengetahuan |
+| `ABOT_STORAGE_DIR` | `./logs` | Folder log, statistik, dan rate limit |
+| `ABOT_MAX_INPUT` | `1000` | Panjang maksimum `input` (byte) |
+| `ABOT_MIN_SCORE` | `45` | Skor minimum agar dianggap cocok (0–100) |
+| `ABOT_RATE_LIMIT` | `true` | Aktif/nonaktifkan rate limit |
+| `ABOT_RATE_MAX` | `60` | Maksimum request per window |
+| `ABOT_RATE_WINDOW` | `60` | Panjang window (detik) |
+| `ABOT_LOG` | `true` | Aktif/nonaktifkan logging |
+| `ABOT_CORS_ORIGIN` | `*` | Origin yang diizinkan |
 
-3. **Siapkan output default** (`index.php:14-21`)
-   - API key server di-hardcode: `$_API_KEY = "qna-st407"`.
-   - `$output` berisi `timestamp`, `message`, `input`, `response`.
+## Cara kerja pencocokan
 
-4. **Validasi berlapis** (`index.php:23-47`)
-   - Bukan `GET` → **405** `"Method not allowed. Use GET."`
-   - `key` atau `input` tidak ada → **400** `"Missing required parameters: 'key' and 'input'."`
-   - `key` salah → **401** `"API Key is not valid."`
-   - `key` benar → muat `data.json`:
-     - gagal/tidak valid → **500** `"Failed to load knowledge base."`
-     - berhasil → `message = "OK"`, `input` dikembalikan, dan `response` diisi hasil `get_response()`.
+`get_match()` menilai setiap entri di `data.json` lalu mengambil skor tertinggi:
 
-5. **Kirim JSON** (`index.php:49-50`)
-   `Content-Type: application/json` lalu `json_encode` (UTF-8, karakter unicode tidak di-escape).
+1. **Normalisasi** — trim, huruf kecil, tanda baca jadi spasi.
+2. **Kemiripan karakter** — `similar_text()` pada teks tanpa spasi.
+3. **Kemiripan kata** — Jaccard similarity antar token.
+4. **Bonus containment** — kalau salah satu teks memuat teks lainnya.
+5. **Alias `keywords`** — skor terbaik dari pola utama atau keyword.
+6. **Threshold** — kalau skor < `min_score`, pakai jawaban fallback.
+7. **Placeholder** — jawaban terpilih di-render (`{time}`, `{date}`, dst.).
 
-## Alur di `funcs.php`
+Skor akhir = `0.55 × skorKarakter + 0.45 × skorToken`, lalu diambil nilai terbaik
+dengan bonus containment/alias.
 
-- **`load_data($file_name)`** (`funcs.php:3-11`)
-  Cek file ada → baca isi → `json_decode(..., true)` jadi array asosiatif. Kalau file tidak ada → `false`; kalau JSON rusak → `null` (ditangani sebagai error di `index.php`).
+### Placeholder yang tersedia
 
-- **`normalize($input)`** (`funcs.php:20-25`)
-  `trim` → huruf kecil (`strtolower`) → hapus **semua spasi** (`\s+` → kosong) → buang `. , ? !`.
-  Contoh: `" Halo, apa kabar? "` → `"haloapakabar"`.
-
-- **`get_response($input, $qna)`** (`funcs.php:27-45`)
-  1. Normalisasi input user.
-  2. Loop semua entri di `data.json`, normalisasi juga tiap `input` pola.
-  3. Hitung kemiripan dengan `similar_text()`; persentasenya ditampung di `$simscore`.
-  4. Simpan indeks dengan skor tertinggi (`$idxmax`).
-  5. Ambil `response` milik entri itu (berupa array), lalu pilih **satu secara acak** dengan `random_int()`.
-
-- **`scoredump()`** (`funcs.php:13-18`)
-  Helper debug: cetak skor kemiripan semua entri. **Tidak dipakai** oleh `index.php`.
+| Placeholder | Contoh hasil |
+| --- | --- |
+| `{time}` | `14:05` |
+| `{date}` | `7 Desember 2026` |
+| `{day}` | `Senin` |
+| `{month}` | `Desember` |
+| `{year}` | `2026` |
+| `{datetime}` | `2026-12-07 14:05:00` |
+| `{greeting}` | `Selamat siang` |
 
 ## Format `data.json`
 
-Array objek, tiap objek:
+Array objek. `keywords` opsional:
 
 ```json
 {
   "input": "halo",
-  "response": ["Halo! Ada yang bisa aku bantu?", "Hai!", "Halo, senang bertemu denganmu."]
+  "keywords": ["hai", "hey", "hello"],
+  "response": [
+    "Halo! Ada yang bisa aku bantu?",
+    "Hai!",
+    "Halo, senang bertemu denganmu."
+  ]
 }
 ```
 
-Satu pertanyaan pola punya beberapa variasi jawaban agar bot tidak monoton.
+Satu pola punya beberapa variasi jawaban agar bot tidak monoton; satu dipilih acak
+dengan `random_int()`.
 
-## `test.php`
+## UI chat
 
-`test.php` adalah klien uji berbasis CLI (`abot-client`) untuk memastikan daftar pertanyaan-jawaban di `data.json` berjalan dengan baik.
+Buka `ui.html` di browser (lewat server yang sama). Fitur:
 
-- Membaca `data.json` **lokal** dari folder yang sama (bukan URL remote).
-- Loop `readline("Me: ")`; input kosong dilewati; `/exit` keluar.
-- Mencetak hasil `get_response()` — jadi ini hanya untuk mencoba logika tanpa lewat HTTP.
+- Input API key (disimpan di `localStorage`)
+- Indikator status server (memanggil `action=health`)
+- Bubble chat, badge skor/pola/fallback/latency
+- Tombol saran pertanyaan dan tombol bersihkan
 
-Jalankan dengan:
+`ui.html` memanggil `index.php` lewat `fetch` dengan POST JSON.
+
+## CLI client
 
 ```bash
 php test.php
 ```
+
+Mode sekali jalan:
+
+```bash
+php test.php "halo"
+php test.php --json "apa kabar"
+php test.php --dump "jam berapa"
+```
+
+Perintah interaktif:
+
+| Perintah | Fungsi |
+| --- | --- |
+| `/help` | Bantuan |
+| `/stats` | Jumlah entri & skor minimum |
+| `/dump <teks>` | Lihat 10 skor kemiripan teratas |
+| `/teach <t> => <j>` | Tambah/ubah jawaban, variasi dipisah `\|` |
+| `/reload` | Muat ulang `data.json` |
+| `/exit` | Keluar |
+
+## Testing
+
+Uji logika tanpa HTTP:
+
+```bash
+php tests/smoke.php
+```
+
+Uji HTTP (server harus jalan):
+
+```bash
+# disarankan pakai salinan data agar data asli tidak berubah
+cp data.json /tmp/abot-data.json
+ABOT_DATA_FILE=/tmp/abot-data.json ABOT_STORAGE_DIR=/tmp/abot-logs \
+  php -S localhost:8080
+
+./tests/http.sh http://localhost:8080
+```
+
+## Catatan keamanan
+
+- Ganti `ABOT_API_KEY` dan terutama `ABOT_ADMIN_KEY` sebelum dipakai di publik.
+- `action=teach` bisa mengubah `data.json`; jangan bagikan admin key.
+- Log menyimpan `input` user. Kalau ada data sensitif, matikan dengan `ABOT_LOG=false`
+  atau bersihkan `logs/` secara berkala.
+- Rate limit berbasis file cocok untuk skala kecil/pembelajaran, bukan pengganti
+  proteksi produksi (WAF, reverse proxy, dsb.).
+- CORS default `*` agar mudah diuji. Batasi `ABOT_CORS_ORIGIN` di produksi.
+
+## Kompatibilitas dengan versi lama
+
+- `GET index.php?key=...&input=...` tetap bekerja.
+- Field `timestamp`, `message`, `input`, dan `response` tetap ada.
+- `load_data()`, `normalize()`, dan `get_response()` tetap tersedia.
+- Perubahan perilaku: `normalize()` sekarang mempertahankan spasi tunggal (dulu semua
+  spasi dihapus). Untuk perilaku lama, pakai `compact_text()`.
+- Jawaban yang selalu dikembalikan sekarang punya fallback jika skor terlalu rendah.

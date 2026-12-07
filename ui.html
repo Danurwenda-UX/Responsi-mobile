@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>abot — Chat</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #171a23;
+    --panel-2: #1f2330;
+    --text: #e8ebf2;
+    --muted: #98a0b3;
+    --accent: #5b8cff;
+    --accent-2: #7c5cff;
+    --ok: #3ecf8e;
+    --warn: #f5a524;
+    --danger: #f45b69;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(1200px 600px at 10% -10%, #1b2340 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 820px;
+    height: calc(100vh - 48px);
+    display: flex;
+    flex-direction: column;
+    background: rgba(23, 26, 35, 0.86);
+    border: 1px solid #262b3a;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(10px);
+  }
+
+  header {
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #262b3a;
+    background: linear-gradient(180deg, rgba(31, 35, 48, 0.9), rgba(23, 26, 35, 0.9));
+  }
+
+  .logo {
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    display: grid; place-items: center;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 6px 18px rgba(91, 140, 255, 0.35);
+  }
+
+  header h1 { font-size: 15px; margin: 0; letter-spacing: .2px; }
+  header p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+  .status {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12px; color: var(--muted);
+    background: #12151d;
+    border: 1px solid #262b3a;
+    padding: 6px 10px;
+    border-radius: 999px;
+  }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 10px rgba(62, 207, 142, .7); }
+  .dot.err { background: var(--danger); }
+
+  .settings {
+    display: flex;
+    gap: 10px;
+    padding: 12px 18px;
+    border-bottom: 1px solid #222735;
+    background: #141721;
+  }
+
+  .settings label {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .settings input {
+    flex: 1;
+    min-width: 0;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid #2c3242;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .settings input:focus { border-color: var(--accent); }
+
+  .btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid #2c3242;
+    transition: .15s ease;
+  }
+  .btn:hover { border-color: #3a4258; transform: translateY(-1px); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border: 0;
+    color: white;
+    box-shadow: 0 6px 18px rgba(91, 140, 255, .3);
+  }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  .chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+
+  .msg { display: flex; gap: 10px; max-width: 88%; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+  .avatar {
+    width: 30px; height: 30px; border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 700; flex: 0 0 auto;
+    background: var(--panel-2);
+    border: 1px solid #2c3242;
+  }
+  .msg.user .avatar { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border: 0; }
+
+  .bubble {
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    background: var(--panel-2);
+    border: 1px solid #2c3242;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg.user .bubble {
+    background: linear-gradient(135deg, rgba(91,140,255,.22), rgba(124,92,255,.22));
+    border-color: rgba(91,140,255,.4);
+  }
+  .msg.bot.fallback .bubble { border-color: rgba(245, 165, 36, .45); }
+  .msg.error .bubble { border-color: rgba(244, 91, 105, .55); color: #ffd7db; }
+
+  .meta {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    background: #12151d;
+    border: 1px solid #262b3a;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .composer {
+    display: flex;
+    gap: 10px;
+    padding: 14px 18px;
+    border-top: 1px solid #262b3a;
+    background: #141721;
+  }
+
+  .composer input {
+    flex: 1;
+    min-width: 0;
+    background: var(--panel-2);
+    border: 1px solid #2c3242;
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+  }
+  .composer input:focus { border-color: var(--accent); }
+
+  .empty {
+    margin: auto;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    max-width: 420px;
+    line-height: 1.6;
+  }
+  .empty strong { color: var(--text); }
+
+  .suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 14px;
+  }
+  .suggestions button {
+    background: var(--panel-2);
+    border: 1px solid #2c3242;
+    color: var(--text);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .suggestions button:hover { border-color: var(--accent); }
+
+  @media (max-width: 520px) {
+    body { padding: 0; }
+    .app { height: 100vh; border-radius: 0; border: 0; }
+    .settings { flex-direction: column; }
+    .msg { max-width: 94%; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">a</div>
+    <div>
+      <h1>abot</h1>
+      <p>Server chatbot sederhana — PHP</p>
+    </div>
+    <div class="status">
+      <span class="dot" id="dot"></span>
+      <span id="statusText">menghubungkan…</span>
+    </div>
+  </header>
+
+  <div class="settings">
+    <label>
+      API key
+      <input id="apiKey" type="text" autocomplete="off" spellcheck="false" placeholder="qna-st407">
+    </label>
+    <button class="btn" id="clearBtn" type="button">Bersihkan</button>
+  </div>
+
+  <div class="chat" id="chat">
+    <div class="empty" id="empty">
+      <strong>Mulai ngobrol dengan abot.</strong><br>
+      Coba tanyakan soal sapaan, vibe coding, jam, atau hari.
+      <div class="suggestions">
+        <button type="button" data-suggest="halo">halo</button>
+        <button type="button" data-suggest="apa itu vibe coding">apa itu vibe coding</button>
+        <button type="button" data-suggest="jam berapa sekarang">jam berapa sekarang</button>
+        <button type="button" data-suggest="kamu bisa apa">kamu bisa apa</button>
+      </div>
+    </div>
+  </div>
+
+  <form class="composer" id="form">
+    <input id="message" type="text" placeholder="Tulis pesan…" autocomplete="off" maxlength="1000">
+    <button class="btn primary" id="sendBtn" type="submit">Kirim</button>
+  </form>
+</div>
+
+<script>
+(function () {
+  var endpoint = "index.php";
+  var chat = document.getElementById("chat");
+  var form = document.getElementById("form");
+  var messageInput = document.getElementById("message");
+  var apiKeyInput = document.getElementById("apiKey");
+  var sendBtn = document.getElementById("sendBtn");
+  var clearBtn = document.getElementById("clearBtn");
+  var emptyState = document.getElementById("empty");
+  var dot = document.getElementById("dot");
+  var statusText = document.getElementById("statusText");
+
+  var KEY_STORAGE = "abot.apiKey";
+  apiKeyInput.value = localStorage.getItem(KEY_STORAGE) || "qna-st407";
+
+  apiKeyInput.addEventListener("change", function () {
+    localStorage.setItem(KEY_STORAGE, apiKeyInput.value.trim());
+  });
+
+  function setStatus(state, text) {
+    dot.className = "dot" + (state ? " " + state : "");
+    statusText.textContent = text;
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function scrollToBottom() {
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function addMessage(role, text, meta, extraClass) {
+    if (emptyState && emptyState.parentNode) {
+      emptyState.parentNode.removeChild(emptyState);
+      emptyState = null;
+    }
+
+    var row = el("div", "msg " + role + (extraClass ? " " + extraClass : ""));
+    var avatar = el("div", "avatar", role === "user" ? "K" : "a");
+    var body = el("div", "bubble");
+    body.textContent = text;
+
+    if (meta) {
+      var metaRow = el("div", "meta");
+      meta.forEach(function (item) {
+        metaRow.appendChild(el("span", "chip", item));
+      });
+      body.appendChild(metaRow);
+    }
+
+    row.appendChild(avatar);
+    row.appendChild(body);
+    chat.appendChild(row);
+    scrollToBottom();
+    return body;
+  }
+
+  function formatMeta(data) {
+    var meta = [];
+    if (typeof data.score === "number") meta.push("skor " + data.score + "%");
+    if (data.matched) meta.push("pola: " + data.matched);
+    if (data.fallback) meta.push("fallback");
+    if (typeof data.latency_ms === "number") meta.push(data.latency_ms + " ms");
+    return meta;
+  }
+
+  function health() {
+    fetch(endpoint + "?action=health", { headers: { "Accept": "application/json" } })
+      .then(function (response) { return response.json(); })
+      .then(function (data) {
+        if (data.status === "OK") {
+          setStatus("ok", "online · " + data.knowledge.entries + " entri");
+        } else {
+          setStatus("err", "bermasalah");
+        }
+      })
+      .catch(function () { setStatus("err", "offline"); });
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    var text = messageInput.value.trim();
+    if (!text) return;
+
+    var key = apiKeyInput.value.trim();
+    if (!key) {
+      addMessage("bot", "Isi API key dulu ya.", null, "error");
+      return;
+    }
+
+    localStorage.setItem(KEY_STORAGE, key);
+    addMessage("user", text);
+    messageInput.value = "";
+    sendBtn.disabled = true;
+
+    var thinking = addMessage("bot", "…", null, "pending");
+
+    fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "X-API-Key": key
+      },
+      body: JSON.stringify({ key: key, input: text })
+    })
+      .then(function (response) {
+        return response.json().then(function (data) {
+          return { ok: response.ok, data: data };
+        });
+      })
+      .then(function (result) {
+        thinking.textContent = result.data.response || result.data.message || "Tidak ada respons.";
+        var meta = formatMeta(result.data);
+        if (meta.length) {
+          var metaRow = el("div", "meta");
+          meta.forEach(function (item) { metaRow.appendChild(el("span", "chip", item)); });
+          thinking.appendChild(metaRow);
+        }
+        if (!result.ok || result.data.status === "error") {
+          thinking.parentNode.classList.add(result.data.fallback ? "fallback" : "error");
+        } else if (result.data.fallback) {
+          thinking.parentNode.classList.add("fallback");
+        }
+      })
+      .catch(function () {
+        thinking.textContent = "Gagal menghubungi server. Pastikan index.php bisa diakses.";
+        thinking.parentNode.classList.add("error");
+      })
+      .finally(function () {
+        sendBtn.disabled = false;
+        messageInput.focus();
+        scrollToBottom();
+      });
+  });
+
+  clearBtn.addEventListener("click", function () {
+    chat.innerHTML = "";
+    emptyState = el("div", "empty");
+    emptyState.innerHTML = "<strong>Mulai ngobrol dengan abot.</strong><br>Coba tanyakan soal sapaan, vibe coding, jam, atau hari.";
+    chat.appendChild(emptyState);
+    messageInput.focus();
+  });
+
+  chat.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-suggest]");
+    if (!button) return;
+    messageInput.value = button.getAttribute("data-suggest");
+    form.dispatchEvent(new Event("submit", { cancelable: true }));
+  });
+
+  health();
+  setInterval(health, 30000);
+  messageInput.focus();
+})();
+</script>
+</body>
+</html>

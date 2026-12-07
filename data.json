@@ -5,6 +5,13 @@
             "Halo! Ada yang bisa aku bantu?",
             "Hai!",
             "Halo, senang bertemu denganmu."
+        ],
+        "keywords": [
+            "hai",
+            "hey",
+            "helo",
+            "hello",
+            "hallo"
         ]
     },
     {
@@ -13,6 +20,10 @@
             "Hai juga!",
             "Halo!",
             "Hai, apa kabar?"
+        ],
+        "keywords": [
+            "hi",
+            "hei"
         ]
     },
     {
@@ -21,6 +32,10 @@
             "Kabar baik.",
             "Kabarku baik.",
             "Baik."
+        ],
+        "keywords": [
+            "halo kabar",
+            "hai apa kabar"
         ]
     },
     {
@@ -29,6 +44,12 @@
             "Baik, terima kasih. Kamu bagaimana?",
             "Kabar baik! Semoga kamu juga.",
             "Baik-baik saja."
+        ],
+        "keywords": [
+            "kabar",
+            "gimana kabar",
+            "kabarmu",
+            "how are you"
         ]
     },
     {
@@ -37,6 +58,11 @@
             "Tak punya nama. Hanya robot.",
             "Aku robot yang tak punya nama.",
             "Tidak punya."
+        ],
+        "keywords": [
+            "nama kamu",
+            "namamu siapa",
+            "nama mu"
         ]
     },
     {
@@ -45,6 +71,11 @@
             "Aku adalah chatbot sederhana.",
             "Aku robot yang siap membantu menjawab pertanyaanmu.",
             "Aku asisten virtual."
+        ],
+        "keywords": [
+            "siapa kamu",
+            "siapakah kamu",
+            "kamu ini siapa"
         ]
     },
     {
@@ -53,6 +84,12 @@
             "Sama-sama!",
             "Dengan senang hati.",
             "Terima kasih kembali!"
+        ],
+        "keywords": [
+            "thanks",
+            "thank you",
+            "thx",
+            "tq"
         ]
     },
     {
@@ -61,6 +98,10 @@
             "Sama-sama!",
             "Sip, sama-sama.",
             "Oke, senang bisa membantu."
+        ],
+        "keywords": [
+            "makasi",
+            "mksh"
         ]
     },
     {
@@ -69,6 +110,10 @@
             "Selamat pagi! Semoga harimu menyenangkan.",
             "Pagi! Ada yang bisa dibantu?",
             "Selamat pagi."
+        ],
+        "keywords": [
+            "pagi",
+            "good morning"
         ]
     },
     {
@@ -77,6 +122,9 @@
             "Selamat siang!",
             "Siang! Semoga harimu lancar.",
             "Selamat siang, ada yang bisa aku bantu?"
+        ],
+        "keywords": [
+            "siang"
         ]
     },
     {
@@ -85,6 +133,9 @@
             "Selamat sore!",
             "Sore! Bagaimana harimu?",
             "Selamat sore, semoga menyenangkan."
+        ],
+        "keywords": [
+            "sore"
         ]
     },
     {
@@ -93,6 +144,10 @@
             "Selamat malam!",
             "Malam! Semoga istirahatmu nyenyak.",
             "Selamat malam, ada yang bisa dibantu?"
+        ],
+        "keywords": [
+            "malam",
+            "good night"
         ]
     },
     {
@@ -101,6 +156,11 @@
             "Sampai jumpa!",
             "Dadah, sampai bertemu lagi.",
             "Sampai nanti!"
+        ],
+        "keywords": [
+            "bye",
+            "goodbye",
+            "selamat tinggal"
         ]
     },
     {
@@ -109,6 +169,10 @@
             "Dadah!",
             "Sampai jumpa lagi.",
             "Bye!"
+        ],
+        "keywords": [
+            "dah",
+            "daah"
         ]
     },
     {
@@ -117,6 +181,14 @@
             "Aku bisa menjawab pertanyaan sederhana berdasarkan data yang aku punya.",
             "Aku bisa mengobrol dan membantu hal-hal dasar.",
             "Saat ini aku bisa merespons beberapa percakapan umum."
+        ],
+        "keywords": [
+            "bisa apa",
+            "kemampuanmu",
+            "fitur",
+            "help",
+            "bantuan",
+            "menu"
         ]
     },
     {
@@ -125,6 +197,10 @@
             "Aku sedang menunggumu mengobrol.",
             "Tidak banyak, siap membantu kamu.",
             "Lagi standby di sini."
+        ],
+        "keywords": [
+            "sedang apa",
+            "ngapain"
         ]
     },
     {
@@ -133,6 +209,10 @@
             "Tidak apa-apa.",
             "Santai saja.",
             "Tidak masalah."
+        ],
+        "keywords": [
+            "sorry",
+            "sori"
         ]
     },
     {
@@ -141,6 +221,11 @@
             "Oke!",
             "Siap.",
             "Baiklah."
+        ],
+        "keywords": [
+            "ok",
+            "okay",
+            "sip"
         ]
     },
     {
@@ -149,6 +234,11 @@
             "Baik.",
             "Oke, noted.",
             "Siap."
+        ],
+        "keywords": [
+            "ya",
+            "yup",
+            "yes"
         ]
     },
     {
@@ -157,6 +247,12 @@
             "Baik, tidak masalah.",
             "Oke, aku mengerti.",
             "Siap."
+        ],
+        "keywords": [
+            "nggak",
+            "enggak",
+            "no",
+            "gak"
         ]
     },
     {
@@ -165,6 +261,10 @@
             "Haha, terima kasih!",
             "Senang bisa membuatmu tersenyum.",
             "Hehe, makasih."
+        ],
+        "keywords": [
+            "lucu",
+            "gemes"
         ]
     },
     {
@@ -173,6 +273,11 @@
             "Tentu, apa yang bisa aku bantu?",
             "Silakan, ceritakan apa yang kamu butuhkan.",
             "Aku siap membantu. Ada apa?"
+        ],
+        "keywords": [
+            "bantu",
+            "tolong",
+            "help me"
         ]
     },
     {
@@ -301,6 +406,105 @@
             "Kalau suka editor AI-native, coba Cursor atau Windsurf. Kalau mau tetap di VS Code, GitHub Copilot bisa jadi pilihan.",
             "Untuk brainstorming dan diskusi kode, ChatGPT atau Claude juga sangat membantu.",
             "Rekomendasinya tergantung kebutuhan: autocomplete cepat, refactor besar, atau bantuan memahami kode."
+        ]
+    },
+    {
+        "input": "jam berapa sekarang",
+        "keywords": [
+            "jam berapa",
+            "pukul berapa",
+            "waktu sekarang",
+            "jam"
+        ],
+        "response": [
+            "Sekarang jam {time}.",
+            "Pukul {time}.",
+            "Waktu lokal server menunjukkan {time}."
+        ]
+    },
+    {
+        "input": "hari apa sekarang",
+        "keywords": [
+            "hari ini hari apa",
+            "hari apa",
+            "tanggal berapa",
+            "tanggal sekarang"
+        ],
+        "response": [
+            "Hari ini {day}, {date}.",
+            "Sekarang {day}, tanggal {date}.",
+            "{day}, {date}. Semoga harimu menyenangkan."
+        ]
+    },
+    {
+        "input": "siapa yang membuatmu",
+        "keywords": [
+            "pembuatmu",
+            "creator",
+            "yang bikin kamu",
+            "penciptamu"
+        ],
+        "response": [
+            "Aku dibuat sebagai proyek pembelajaran chatbot sederhana.",
+            "Aku proyek latihan: server PHP kecil dengan basis pengetahuan di data.json."
+        ]
+    },
+    {
+        "input": "apa itu abot",
+        "keywords": [
+            "abot",
+            "chatbot ini",
+            "bot ini"
+        ],
+        "response": [
+            "abot adalah server chatbot sederhana berbasis PHP yang mencari jawaban paling mirip dari data.json.",
+            "abot itu chatbot latihan: client kirim pertanyaan, server balas JSON berisi jawaban terdekat."
+        ]
+    },
+    {
+        "input": "cara pakai abot",
+        "keywords": [
+            "cara menggunakan abot",
+            "endpoint abot",
+            "api abot"
+        ],
+        "response": [
+            "Kirim GET ke index.php dengan parameter key dan input, misalnya: index.php?key=qna-st407&input=halo.",
+            "Pakai endpoint index.php dengan key yang valid, lalu isi parameter input sesuai pertanyaanmu."
+        ]
+    },
+    {
+        "input": "kamu bisa bahasa indonesia",
+        "keywords": [
+            "bahasa indonesia",
+            "bisa bahasa indonesia"
+        ],
+        "response": [
+            "Tentu, aku bisa ngobrol pakai bahasa Indonesia.",
+            "Bisa! Ayo ngobrol pakai bahasa Indonesia saja."
+        ]
+    },
+    {
+        "input": "selamat tinggal",
+        "keywords": [
+            "pamit",
+            "sampai nanti"
+        ],
+        "response": [
+            "Selamat tinggal! Sampai jumpa lagi.",
+            "Dadah, semoga harimu menyenangkan."
+        ]
+    },
+    {
+        "input": "tes",
+        "keywords": [
+            "test",
+            "testing",
+            "halo tes"
+        ],
+        "response": [
+            "Tes diterima. Koneksi ke abot berjalan dengan baik.",
+            "Halo! Aku menerima pesan tes kamu."
         ]
     }
 ]
